@@ -1,0 +1,6 @@
+{
+  "name": "رُقعة الشطرنج",
+  "description": "منصة شطرنج تفاعلية مع محرك Stockfish للتحليل الفوري، مستويات لعب متدرجة، ألغاز تكتيكية، موسوعة الافتتاحيات، ومزامنة سحابية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

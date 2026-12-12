@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Chess platform user profile, puzzle Elo rating, match statistics, and board theme preferences.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Player display name (1-60 chars)."
+        },
+        "puzzleRating": {
+          "type": "integer",
+          "description": "Current tactical puzzle Elo rating (400-3500)."
+        },
+        "puzzlesSolvedCount": {
+          "type": "integer",
+          "description": "Total number of puzzles solved."
+        },
+        "puzzleStreak": {
+          "type": "integer",
+          "description": "Current consecutive solved puzzles streak."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total engine games played."
+        },
+        "gamesWon": {
+          "type": "integer",
+          "description": "Total engine games won."
+        },
+        "preferredBoardTheme": {
+          "type": "string",
+          "enum": ["WALNUT", "EMERALD", "MIDNIGHT"],
+          "description": "Selected visual theme for the chessboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "displayName",
+        "puzzleRating",
+        "puzzlesSolvedCount",
+        "puzzleStreak",
+        "gamesPlayed",
+        "gamesWon",
+        "preferredBoardTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedGame": {
+      "title": "SavedGame",
+      "description": "A played or analyzed chess game synced to the cloud for cross-device review.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Descriptive game title (1-120 chars)."
+        },
+        "whitePlayer": {
+          "type": "string",
+          "description": "White player label (1-60 chars)."
+        },
+        "blackPlayer": {
+          "type": "string",
+          "description": "Black player label (1-60 chars)."
+        },
+        "result": {
+          "type": "string",
+          "enum": ["WHITE_WIN", "BLACK_WIN", "DRAW", "IN_PROGRESS"],
+          "description": "Game outcome status."
+        },
+        "difficultyLevel": {
+          "type": "integer",
+          "description": "Engine tier from 1 (Beginner) to 6 (Grandmaster Stockfish)."
+        },
+        "pgnMoves": {
+          "type": "array",
+          "description": "Bounded list of SAN move strings (max 300 moves)."
+        },
+        "finalFen": {
+          "type": "string",
+          "description": "FEN string representing the final or current position (10-120 chars)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user study notes (max 1000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "whitePlayer",
+        "blackPlayer",
+        "result",
+        "difficultyLevel",
+        "pgnMoves",
+        "finalFen",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PuzzleProgress": {
+      "title": "PuzzleProgress",
+      "description": "Per-puzzle completion status and attempt history for cloud sync.",
+      "type": "object",
+      "properties": {
+        "puzzleId": {
+          "type": "string",
+          "description": "Canonical identifier matching the document ID."
+        },
+        "solved": {
+          "type": "boolean",
+          "description": "Whether the tactical puzzle has been solved."
+        },
+        "attempts": {
+          "type": "integer",
+          "description": "Total number of attempts on this puzzle."
+        },
+        "bestTimeSeconds": {
+          "type": "integer",
+          "description": "Fastest completion time in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "puzzleId",
+        "solved",
+        "attempts",
+        "bestTimeSeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookmarkedOpening": {
+      "title": "BookmarkedOpening",
+      "description": "Saved chess opening from the encyclopedia with optional study notes.",
+      "type": "object",
+      "properties": {
+        "ecoCode": {
+          "type": "string",
+          "description": "ECO classification code (e.g., B20, C65)."
+        },
+        "openingName": {
+          "type": "string",
+          "description": "Localized name of the chess opening (1-100 chars)."
+        },
+        "personalNote": {
+          "type": "string",
+          "description": "Optional study notes for the opening (max 500 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "ecoCode",
+        "openingName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRoom": {
+      "title": "MatchRoom",
+      "description": "Real-time 2-player chess match room synchronized via a unique 6-character room code.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "Unique 6-character uppercase room code matching the document ID."
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Authenticated UID of the host player (White)."
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display name of the host player (1-60 chars)."
+        },
+        "guestUid": {
+          "type": "string",
+          "description": "Authenticated UID of the guest player (Black), set when joining."
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Display name of the guest player (1-60 chars), set when joining."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "PLAYING", "WHITE_WIN", "BLACK_WIN", "DRAW", "ABANDONED"],
+          "description": "Current lifecycle state of the live match room."
+        },
+        "currentFen": {
+          "type": "string",
+          "description": "Current FEN board state (10-120 chars)."
+        },
+        "pgnMoves": {
+          "type": "array",
+          "description": "Ordered SAN move history (max 300 moves)."
+        },
+        "uciMoves": {
+          "type": "array",
+          "description": "Ordered UCI move history (max 300 moves)."
+        },
+        "lastMoveUci": {
+          "type": "string",
+          "description": "Most recent move in UCI notation (4-5 chars) for board highlight."
+        },
+        "turnColor": {
+          "type": "string",
+          "enum": ["WHITE", "BLACK"],
+          "description": "Color whose turn it currently is."
+        },
+        "winnerUid": {
+          "type": "string",
+          "description": "Optional UID of the winning player upon decisive termination."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostUid",
+        "hostName",
+        "status",
+        "currentFen",
+        "pgnMoves",
+        "uciMoves",
+        "turnColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated player profile, ratings, statistics, and preferences."
+    },
+    "/users/{userId}/saved_games/{gameId}": {
+      "schema": { "$ref": "#/entities/SavedGame" },
+      "description": "User-owned saved and analyzed chess games synced across devices."
+    },
+    "/users/{userId}/puzzle_progress/{puzzleId}": {
+      "schema": { "$ref": "#/entities/PuzzleProgress" },
+      "description": "User-owned tactical puzzle completion and attempt records."
+    },
+    "/users/{userId}/bookmarked_openings/{openingId}": {
+      "schema": { "$ref": "#/entities/BookmarkedOpening" },
+      "description": "User-owned bookmarked chess openings with personal study notes."
+    },
+    "/match_rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/MatchRoom" },
+      "description": "Real-time multiplayer chess match rooms joined by unique 6-character code."
+    }
+  }
+}

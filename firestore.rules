@@ -1,0 +1,351 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z2-9]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+               'displayName', 'puzzleRating', 'puzzlesSolvedCount',
+               'puzzleStreak', 'gamesPlayed', 'gamesWon',
+               'preferredBoardTheme', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'displayName', 'puzzleRating', 'puzzlesSolvedCount',
+               'puzzleStreak', 'gamesPlayed', 'gamesWon',
+               'preferredBoardTheme', 'createdAt', 'updatedAt'
+             ]) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.puzzleRating is int && data.puzzleRating >= 400 && data.puzzleRating <= 3500 &&
+             data.puzzlesSolvedCount is int && data.puzzlesSolvedCount >= 0 && data.puzzlesSolvedCount <= 100000 &&
+             data.puzzleStreak is int && data.puzzleStreak >= 0 && data.puzzleStreak <= 100000 &&
+             data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000 &&
+             data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= 100000 &&
+             data.preferredBoardTheme is string && data.preferredBoardTheme.size() >= 1 && data.preferredBoardTheme.size() <= 30 &&
+             data.preferredBoardTheme in ['WALNUT', 'EMERALD', 'MIDNIGHT'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedGame(data) {
+      return data.keys().hasAll([
+               'title', 'whitePlayer', 'blackPlayer', 'result',
+               'difficultyLevel', 'pgnMoves', 'finalFen', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'title', 'whitePlayer', 'blackPlayer', 'result',
+               'difficultyLevel', 'pgnMoves', 'finalFen', 'notes', 'createdAt', 'updatedAt'
+             ]) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.whitePlayer is string && data.whitePlayer.size() >= 1 && data.whitePlayer.size() <= 60 &&
+             data.blackPlayer is string && data.blackPlayer.size() >= 1 && data.blackPlayer.size() <= 60 &&
+             data.result is string && data.result.size() >= 1 && data.result.size() <= 20 &&
+             data.result in ['WHITE_WIN', 'BLACK_WIN', 'DRAW', 'IN_PROGRESS'] &&
+             data.difficultyLevel is int && data.difficultyLevel >= 1 && data.difficultyLevel <= 6 &&
+             data.pgnMoves is list && data.pgnMoves.size() <= 300 &&
+             (data.pgnMoves.size() == 0 || data.pgnMoves[0] is string) &&
+             data.finalFen is string && data.finalFen.size() >= 10 && data.finalFen.size() <= 120 &&
+             (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPuzzleProgress(data, puzzleId) {
+      return data.keys().hasAll([
+               'puzzleId', 'solved', 'attempts', 'bestTimeSeconds', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'puzzleId', 'solved', 'attempts', 'bestTimeSeconds', 'createdAt', 'updatedAt'
+             ]) &&
+             data.puzzleId is string && isValidId(data.puzzleId) && data.puzzleId == puzzleId &&
+             data.solved is bool &&
+             data.attempts is int && data.attempts >= 1 && data.attempts <= 10000 &&
+             data.bestTimeSeconds is int && data.bestTimeSeconds >= 0 && data.bestTimeSeconds <= 86400 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBookmarkedOpening(data) {
+      return data.keys().hasAll([
+               'ecoCode', 'openingName', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'ecoCode', 'openingName', 'personalNote', 'createdAt', 'updatedAt'
+             ]) &&
+             data.ecoCode is string && data.ecoCode.size() >= 2 && data.ecoCode.size() <= 10 &&
+             data.openingName is string && data.openingName.size() >= 1 && data.openingName.size() <= 100 &&
+             (!('personalNote' in data) || data.personalNote == null || (data.personalNote is string && data.personalNote.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMatchRoom(data, roomCode) {
+      return data.keys().hasAll([
+               'roomCode', 'hostUid', 'hostName', 'status',
+               'currentFen', 'pgnMoves', 'uciMoves', 'turnColor',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'roomCode', 'hostUid', 'hostName', 'guestUid', 'guestName',
+               'status', 'currentFen', 'pgnMoves', 'uciMoves', 'lastMoveUci',
+               'turnColor', 'winnerUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.roomCode is string && data.roomCode == roomCode &&
+             data.hostUid is string && isValidId(data.hostUid) &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 60 &&
+             (!('guestUid' in data) || data.guestUid == null || (data.guestUid is string && isValidId(data.guestUid))) &&
+             (!('guestName' in data) || data.guestName == null || (data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 60)) &&
+             data.status is string && data.status in ['WAITING', 'PLAYING', 'WHITE_WIN', 'BLACK_WIN', 'DRAW', 'ABANDONED'] &&
+             data.currentFen is string && data.currentFen.size() >= 10 && data.currentFen.size() <= 120 &&
+             data.pgnMoves is list && data.pgnMoves.size() <= 300 &&
+             (data.pgnMoves.size() == 0 || data.pgnMoves[0] is string) &&
+             data.uciMoves is list && data.uciMoves.size() <= 300 &&
+             (data.uciMoves.size() == 0 || data.uciMoves[0] is string) &&
+             (!('lastMoveUci' in data) || data.lastMoveUci == null || (data.lastMoveUci is string && data.lastMoveUci.size() >= 4 && data.lastMoveUci.size() <= 5)) &&
+             data.turnColor is string && data.turnColor in ['WHITE', 'BLACK'] &&
+             (!('winnerUid' in data) || data.winnerUid == null || (data.winnerUid is string && isValidId(data.winnerUid))) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       isOwner(userId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Update profile stats or settings
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'puzzleRating', 'puzzlesSolvedCount',
+                           'puzzleStreak', 'gamesPlayed', 'gamesWon',
+                           'preferredBoardTheme', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Saved & Analyzed Games
+      match /saved_games/{gameId} {
+        allow get: if isSignedIn() && isValidId(gameId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(gameId) &&
+                         isOwner(userId) &&
+                         isValidSavedGame(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(gameId) &&
+                         isValidSavedGame(incoming()) &&
+                         isOwner(userId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().whitePlayer == existing().whitePlayer &&
+                         incoming().blackPlayer == existing().blackPlayer &&
+                         incoming().difficultyLevel == existing().difficultyLevel &&
+                         (
+                           // Action 1: Continue or finish an in-progress game
+                           (existing().result == 'IN_PROGRESS' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'title', 'result', 'pgnMoves', 'finalFen', 'notes', 'updatedAt'
+                             ])) ||
+                           // Action 2: Annotate a finished game (outcome & moves locked)
+                           (existing().result in ['WHITE_WIN', 'BLACK_WIN', 'DRAW'] &&
+                             incoming().result == existing().result &&
+                             incoming().pgnMoves == existing().pgnMoves &&
+                             incoming().finalFen == existing().finalFen &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'title', 'notes', 'updatedAt'
+                             ]))
+                         );
+
+        allow delete: if isSignedIn() && isValidId(gameId) && isOwner(userId);
+      }
+
+      // Subcollection: Tactical Puzzle Progress
+      match /puzzle_progress/{puzzleId} {
+        allow get: if isSignedIn() && isValidId(puzzleId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(puzzleId) &&
+                         isOwner(userId) &&
+                         isValidPuzzleProgress(incoming(), puzzleId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(puzzleId) &&
+                         isValidPuzzleProgress(incoming(), puzzleId) &&
+                         isOwner(userId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().puzzleId == existing().puzzleId &&
+                         (
+                           // Action: Record another attempt or solve puzzle
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'solved', 'attempts', 'bestTimeSeconds', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isSignedIn() && isValidId(puzzleId) && isOwner(userId);
+      }
+
+      // Subcollection: Bookmarked Openings
+      match /bookmarked_openings/{openingId} {
+        allow get: if isSignedIn() && isValidId(openingId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(openingId) &&
+                         isOwner(userId) &&
+                         isValidBookmarkedOpening(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(openingId) &&
+                         isValidBookmarkedOpening(incoming()) &&
+                         isOwner(userId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().ecoCode == existing().ecoCode &&
+                         incoming().openingName == existing().openingName &&
+                         (
+                           // Action: Update personal study note
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'personalNote', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isSignedIn() && isValidId(openingId) && isOwner(userId);
+      }
+    }
+
+    // Real-time 2-Player Multiplayer Chess Rooms (joined by exact 6-char room code)
+    match /match_rooms/{roomCode} {
+      allow list: if false;
+
+      allow get: if isSignedIn() &&
+                    isValidRoomCode(roomCode) &&
+                    (
+                      resource == null ||
+                      existing().status == 'WAITING' ||
+                      request.auth.uid == existing().hostUid ||
+                      ('guestUid' in existing() && request.auth.uid == existing().guestUid)
+                    );
+
+      allow create: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       isValidMatchRoom(incoming(), roomCode) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().status == 'WAITING' &&
+                       (!('guestUid' in incoming()) || incoming().guestUid == null) &&
+                       (!('guestName' in incoming()) || incoming().guestName == null) &&
+                       (!('winnerUid' in incoming()) || incoming().winnerUid == null) &&
+                       incoming().turnColor == 'WHITE' &&
+                       incoming().pgnMoves.size() == 0 &&
+                       incoming().uciMoves.size() == 0;
+
+      allow update: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       isValidMatchRoom(incoming(), roomCode) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().roomCode == existing().roomCode &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().hostName == existing().hostName &&
+                       (
+                         // Action 1: Friend joins a WAITING room as Black
+                         (
+                           existing().status == 'WAITING' &&
+                           request.auth.uid != existing().hostUid &&
+                           incoming().status == 'PLAYING' &&
+                           incoming().guestUid == request.auth.uid &&
+                           incoming().guestName is string &&
+                           incoming().guestName.size() >= 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'guestUid', 'guestName', 'status', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Active turn player submits a legal move (or finishes game)
+                         (
+                           existing().status == 'PLAYING' &&
+                           'guestUid' in existing() &&
+                           existing().guestUid != null &&
+                           incoming().guestUid == existing().guestUid &&
+                           incoming().guestName == existing().guestName &&
+                           (
+                             (existing().turnColor == 'WHITE' &&
+                               request.auth.uid == existing().hostUid &&
+                               incoming().turnColor == 'BLACK') ||
+                             (existing().turnColor == 'BLACK' &&
+                               request.auth.uid == existing().guestUid &&
+                               incoming().turnColor == 'WHITE')
+                           ) &&
+                           incoming().pgnMoves.size() == existing().pgnMoves.size() + 1 &&
+                           incoming().uciMoves.size() == existing().uciMoves.size() + 1 &&
+                           incoming().status in ['PLAYING', 'WHITE_WIN', 'BLACK_WIN', 'DRAW'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'currentFen', 'pgnMoves', 'uciMoves', 'lastMoveUci',
+                             'turnColor', 'status', 'winnerUid', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Participant resigns or cancels an active/waiting match
+                         (
+                           existing().status in ['WAITING', 'PLAYING'] &&
+                           (
+                             request.auth.uid == existing().hostUid ||
+                             (existing().status == 'PLAYING' && 'guestUid' in existing() && request.auth.uid == existing().guestUid)
+                           ) &&
+                           incoming().status in ['WHITE_WIN', 'BLACK_WIN', 'DRAW', 'ABANDONED'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'winnerUid', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       request.auth.uid == existing().hostUid &&
+                       existing().status == 'WAITING';
+    }
+  }
+}

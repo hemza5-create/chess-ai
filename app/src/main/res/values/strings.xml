@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">رُقعة الشطرنج</string>
+    <string name="app_tagline">منصة الشطرنج التفاعلية والتحليل الفوري بمحرك Stockfish</string>
+    <string name="nav_play">اللعب</string>
+    <string name="nav_analyze">التحليل</string>
+    <string name="nav_puzzles">الألغاز</string>
+    <string name="nav_openings">الافتتاحيات</string>
+    <string name="nav_cloud">السحابة</string>
+    <string name="sign_in_google">تسجيل الدخول بحساب Google</string>
+    <string name="sign_in_subtitle">سجّل دخولك لمزامنة مبارياتك، تصنيف الألغاز، وافتتاحياتك المفضلة عبر السحابة بأمان.</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="cloud_synced">متزامن سحابياً</string>
+    <string name="engine_stockfish">Stockfish فوري</string>
+    <string name="engine_local">المحرك المحلي</string>
+</resources>
