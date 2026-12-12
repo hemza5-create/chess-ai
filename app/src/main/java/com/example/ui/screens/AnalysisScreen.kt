@@ -23,8 +23,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.NavigateBefore
-import androidx.compose.material.icons.filled.NavigateNext
+import androidx.compose.material.icons.automirrored.filled.NavigateBefore
+import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapVert
@@ -220,14 +220,14 @@ fun AnalysisScreen(
                         enabled = state.currentIndex > 0,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Filled.NavigateBefore, contentDescription = "النقلة السابقة")
+                        Icon(Icons.AutoMirrored.Filled.NavigateBefore, contentDescription = "النقلة السابقة")
                     }
                     IconButton(
                         onClick = { onJumpToIndex(state.currentIndex + 1) },
                         enabled = state.currentIndex < state.positions.lastIndex,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Filled.NavigateNext, contentDescription = "النقلة التالية")
+                        Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = "النقلة التالية")
                     }
                     IconButton(
                         onClick = { onJumpToIndex(state.positions.lastIndex) },

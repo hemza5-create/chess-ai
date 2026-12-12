@@ -26,8 +26,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.NavigateBefore
-import androidx.compose.material.icons.filled.NavigateNext
+import androidx.compose.material.icons.automirrored.filled.NavigateBefore
+import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TipsAndUpdates
@@ -359,7 +359,7 @@ private fun OpeningExplorerDetail(
                         enabled = state.previewStep > 0,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Filled.NavigateBefore, contentDescription = "السابق")
+                        Icon(Icons.AutoMirrored.Filled.NavigateBefore, contentDescription = "السابق")
                     }
 
                     Text(
@@ -375,7 +375,7 @@ private fun OpeningExplorerDetail(
                         enabled = state.previewStep < state.previewPositions.lastIndex,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Filled.NavigateNext, contentDescription = "التالي")
+                        Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = "التالي")
                     }
                 }
             }

@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -182,7 +182,7 @@ fun AuthScreen(
                     subtitle = "من 800 حتى 2650 Elo مع تصنيف شخصي للألغاز."
                 )
                 FeatureHighlightRow(
-                    icon = Icons.Filled.MenuBook,
+                    icon = Icons.AutoMirrored.Filled.MenuBook,
                     title = "موسوعة الافتتاحيات التفاعلية",
                     subtitle = "استكشف أشهر الافتتاحيات العالمية وخططها وفخاخها."
                 )
